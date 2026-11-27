@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>V8 Twin-Turbo — Engineering Without Limits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{--bg:#070b12;--ink:#eef2f8;--mut:#9aa6b8;--or:#ff7a1a;--bl:#2468ff;--sa:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);box-sizing:border-box;padding-top:var(--sa);padding-bottom:var(--sb)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:70px;background:var(--bg)}
+body{margin:0;font-family:Saira,system-ui,sans-serif;color:var(--ink);background:#070b12;overflow-x:hidden;-webkit-text-size-adjust:100%}
+#cv{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+main{position:relative;z-index:1}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.glass{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.04) 55%,rgba(255,255,255,.08));backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.5);border-radius:28px}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--a),transparent 0 72%,rgba(255,160,80,.8) 86%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:sp 8s linear infinite}
+@keyframes sp{to{--a:360deg}}
+.nav{position:fixed;z-index:20;top:calc(10px + var(--sa));left:50%;transform:translateX(-50%);width:min(940px,calc(100% - 20px));display:flex;align-items:center;gap:10px;padding:8px 10px 8px 20px;border-radius:999px}
+.nav b{font-weight:700;letter-spacing:.14em;margin-right:auto}
+.nav a{color:var(--mut);text-decoration:none;padding:8px 12px;border-radius:99px;font-size:14px;transition:.25s}
+.nav a:hover,.nav a[aria-current]{color:#fff;background:rgba(255,255,255,.12)}
+.tab{position:fixed;z-index:20;left:10px;right:10px;bottom:calc(10px + var(--sb));display:none;border-radius:999px;padding:5px;justify-content:space-between}
+.tab a{flex:1;min-height:44px;display:grid;place-items:center;font-size:11px;color:var(--mut);text-decoration:none;border-radius:99px}
+.tab a[aria-current]{color:#fff;background:rgba(255,255,255,.16)}
+.btn{position:relative;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px rgba(0,0,0,.35);transition:transform .2s,background .25s,box-shadow .25s;font-weight:500}
+.btn:hover{transform:translateY(-1px);background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08))}
+.btn:active{transform:scale(.97)}
+.btn.sm{min-height:44px;padding:0 14px;font-size:13px}
+.btn.pri{background:linear-gradient(180deg,#4a8bff,#0f48d6);border-color:#6fa0ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 30px rgba(36,104,255,.45)}
+.btn.hot{background:linear-gradient(180deg,#ff9a4a,#e0510a);border-color:#ffb27a;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 30px rgba(255,122,26,.4)}
+.btn[aria-pressed=true]{background:linear-gradient(180deg,rgba(255,122,26,.55),rgba(255,122,26,.18));border-color:rgba(255,160,90,.7)}
+.sec{min-height:100svh;display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:24px;align-items:center;padding:90px max(24px,4vw) 40px}
+.stage{position:relative;min-height:70vh;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage:active{cursor:grabbing}
+.pan{padding:28px;display:grid;gap:16px;align-content:start}
+.pan h2{margin:0;font-size:clamp(28px,3.4vw,42px);font-weight:600;line-height:1.05;letter-spacing:-.01em}
+.pan p{margin:0;color:var(--mut);line-height:1.55;max-width:60ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+#hero{grid-template-columns:1fr;grid-template-areas:"x";align-items:end}
+#hero .stage{grid-area:x;width:min(66%,1000px);margin-left:auto;min-height:82vh}
+#hero .pan{grid-area:x;background:none;border:0;box-shadow:none;backdrop-filter:none;padding:0;align-self:center;max-width:560px;z-index:2;pointer-events:none}
+#hero .pan::after{display:none}#hero .pan>*{pointer-events:auto}
+h1{margin:0;font-size:clamp(44px,7.4vw,104px);line-height:.92;font-weight:700;letter-spacing:-.02em;text-transform:uppercase}
+h1 span{display:block;animation:up 1.1s cubic-bezier(.2,.7,.1,1) both}h1 span:nth-child(2){animation-delay:.15s}h1 span:nth-child(3){animation-delay:.3s;background:linear-gradient(90deg,#fff,#ffb27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes up{from{opacity:0;transform:translateY(40px)}}
+.sub{font-size:clamp(16px,1.6vw,20px);color:var(--mut);max-width:44ch;line-height:1.5;margin:18px 0 24px}
+.ctl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px;border-radius:26px;width:max-content;max-width:100%}
+.ctl .btn{padding:0 12px;min-height:44px;font-size:13px}
+.hint{position:absolute;left:50%;top:6%;transform:translateX(-50%);padding:10px 18px;border-radius:99px;font-size:13px;color:var(--mut);display:flex;gap:10px;align-items:center;transition:opacity .6s;white-space:nowrap}
+.hint i{width:18px;height:18px;border:2px solid var(--or);border-radius:50%;animation:dr 2.4s ease-in-out infinite}
+@keyframes dr{50%{transform:translateX(18px);opacity:.4}}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.card small{color:var(--mut);font-size:12px}.card b{display:block;font-size:22px;font-weight:600;margin-top:2px}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bl),var(--or));transition:width .25s}
+input[type=range]{width:100%;accent-color:var(--or);height:44px}
+.chip{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:13px;transition:.2s}
+.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}.chip.sel{border-color:var(--bl);box-shadow:0 0 0 2px rgba(36,104,255,.5)}
+.info{padding:16px;border-radius:20px;background:rgba(36,104,255,.12);border:1px solid rgba(90,140,255,.35);min-height:112px}
+.info b{font-size:18px}.info p{margin-top:6px;font-size:14px}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.segs button{min-height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:13px;transition:.25s}
+.segs button[aria-pressed=true]{background:linear-gradient(180deg,rgba(255,122,26,.6),rgba(255,122,26,.2));border-color:#ffb27a}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.1)}td:last-child{text-align:right;font-weight:600}tr:hover td{color:var(--or)}
+#ch{width:100%;height:210px;display:block}
+#dots{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .4s}#dots.on{opacity:1}#dots.on .dot{pointer-events:auto}
+.dot{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;will-change:transform}
+.dot i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px Saira;font-style:normal;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(8px);box-shadow:0 0 0 4px rgba(255,122,26,.18);margin:-13px 0 0 -13px}
+.dot span{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(8,12,20,.7);border:1px solid rgba(255,255,255,.14);margin-top:-13px;opacity:0;transition:.25s;white-space:nowrap}
+.lab .dot span,.dot.sel span,.dot:hover span{opacity:1}.dot.sel i{background:var(--bl);box-shadow:0 0 0 5px rgba(36,104,255,.35)}
+#fb{position:fixed;inset:0;z-index:30;display:grid;place-items:center;text-align:center;padding:30px;background:rgba(5,8,14,.92);color:var(--mut)}
+#fb[hidden]{display:none}
+.foot{padding:40px 24px 120px;text-align:center;color:var(--mut);font-size:13px;position:relative;z-index:1}
+@media(max-width:860px){
+.nav a{display:none}.nav{padding-left:18px}.tab{display:flex}
+.sec{grid-template-columns:1fr;gap:14px;padding:76px 14px 96px;align-items:start}
+.stage{min-height:56svh;order:-1}
+.pan{padding:20px;border-radius:24px}
+#hero{min-height:100svh;padding-bottom:100px;align-items:stretch}
+#hero .stage{width:100%;min-height:60svh;align-self:start}#hero .pan{align-self:end;max-width:none}
+.cards{grid-template-columns:1fr 1fr}.ctl{position:relative;left:auto;transform:none;margin:0 auto;bottom:auto;top:calc(56svh - 50px)}
+#hero .ctl{display:none}
+}
+@media(max-width:380px){.cards{grid-template-columns:1fr}.pan{padding:16px}.btn{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+#explore,#how,#explode,#specs{display:none!important}
+@media(max-width:700px){.tab{display:none!important}}
+</style></head><body>
+<canvas id="cv" aria-label="Интерактивная 3D-модель двигателя V8"></canvas>
+<div id="dots"></div>
+<div id="fb" hidden><div><h2 style="color:#fff">3D недоступно</h2><p>WebGL не запустился на этом устройстве или контекст был потерян. Обновите страницу или откройте сайт в другом браузере.</p></div></div>
+
+<header class="nav glass"><b>V8·TT</b>
+<a href="#hero" data-m="hero">Home</a><a href="#overview" data-m="overview">Overview</a>
+<button class="btn sm pri" id="bRun" aria-pressed="true">Остановить</button></header>
+<nav class="tab glass" aria-label="Разделы"><a href="#hero" data-m="hero">Главная</a><a href="#overview" data-m="overview">Обзор</a><a href="#explore" data-m="explore">Детали</a><a href="#how" data-m="how">Цикл</a><a href="#explode" data-m="explode">Разбор</a><a href="#specs" data-m="specs">Данные</a></nav>
+
+<main>
+<section id="hero" class="sec">
+ <div class="stage" data-m="hero">
+  <div class="hint glass" id="hint"><i></i>Потяните, чтобы повернуть</div>
+  <div class="ctl glass" id="ctl">
+   <button class="btn" data-v="iso">Iso</button><button class="btn" data-v="front">Front</button><button class="btn" data-v="side">Side</button><button class="btn" data-v="top">Top</button>
+   <button class="btn" id="zo" aria-label="Отдалить">−</button><button class="btn" id="zi" aria-label="Приблизить">+</button>
+   <button class="btn" id="bX" aria-pressed="false">X-ray</button><button class="btn" id="bA" aria-pressed="true">Auto</button>
+  </div>
+ </div>
+ <div class="pan">
+  <h1><span>Engineering</span><span>without</span><span>limits</span></h1>
+  <p class="sub">Двухтурбинный V8 в разрезе: реальная кинематика, раскалённые коллекторы и каждая деталь под рукой.</p>
+  <div class="row"><a class="btn hot" style="display:inline-grid;place-items:center;text-decoration:none" href="#overview">EXPLORE ENGINE</a><button class="btn" id="bRun2">Запуск / стоп</button></div>
+ </div>
+</section>
+
+<section id="overview" class="sec">
+ <div class="stage" data-m="overview"></div>
+ <div class="pan glass rv">
+  <h2>Engine overview</h2>
+  <p>Концептуальный 4,0-литровый V8 с кроссплейн-коленвалом и двумя турбинами. Двигайте ползунок: цифры считаются по кривой двигателя.</p>
+  <div class="cards">
+   <div class="card"><small>Конфигурация</small><b>V8, 90°</b></div><div class="card"><small>Объём</small><b>4,0 л</b></div>
+   <div class="card"><small>Мощность</small><b id="hp">—</b><div class="bar"><i id="hpb"></i></div></div>
+   <div class="card"><small>Момент</small><b id="nm">—</b><div class="bar"><i id="nmb"></i></div></div>
+  </div>
+  <label for="rpm" style="color:var(--mut);font-size:14px">Обороты: <b id="rpmv" style="color:#fff">2200</b> об/мин</label>
+  <input type="range" id="rpm" min="800" max="7200" step="100" value="2200">
+ </div>
+</section>
+
+<section id="explore" class="sec">
+ <div class="stage" data-m="explore"></div>
+ <div class="pan glass rv">
+  <h2>Explore components</h2>
+  <p>Нажмите на точку или деталь в 3D, либо выберите ниже. Чипы включают и выключают слои.</p>
+  <div class="info" id="info"><b id="pn">Выберите деталь</b><p id="pd">Здесь появится назначение и описание выбранного узла.</p></div>
+  <div class="row" id="chips"></div>
+ </div>
+</section>
+
+<section id="how" class="sec">
+ <div class="stage" data-m="how"></div>
+ <div class="pan glass rv">
+  <h2>How it works</h2>
+  <p>Показан первый цилиндр правого ряда в замедленном режиме. Корпус стал прозрачным, чтобы видеть поршни, шатуны и клапаны.</p>
+  <div class="segs" id="segs"><button>Впуск</button><button>Сжатие</button><button>Рабочий ход</button><button>Выпуск</button></div>
+  <div class="info" style="min-height:96px"><b id="hn">Впуск</b><p id="hd"></p></div>
+  <div class="row"><button class="btn" id="hp2" aria-pressed="true">Пауза</button></div>
+  <label for="hs" style="color:var(--mut);font-size:14px">Скорость</label>
+  <input type="range" id="hs" min="0" max="100" value="25">
+ </div>
+</section>
+
+<section id="explode" class="sec">
+ <div class="stage" data-m="explode"></div>
+ <div class="pan glass rv">
+  <h2>Exploded view</h2>
+  <p>Управляйте степенью разборки ползунком. Подписи на точках показывают название узла, нажатие подсвечивает деталь.</p>
+  <label for="ex" style="color:var(--mut);font-size:14px">Разборка: <b id="exv" style="color:#fff">0%</b></label>
+  <input type="range" id="ex" min="0" max="100" value="0">
+  <div class="row"><button class="btn pri" id="bEx">Разобрать</button><button class="btn" id="bAs">Собрать</button></div>
+ </div>
+</section>
+
+<section id="specs" class="sec">
+ <div class="stage" data-m="specs"></div>
+ <div class="pan glass rv">
+  <h2>Technical specifications</h2>
+  <canvas id="ch" role="img" aria-label="Кривые мощности и момента"></canvas>
+  <table>
+   <tr><td>Тип</td><td>V8 90°, 2 турбины</td></tr><tr><td>Диаметр × ход</td><td>86 × 86 мм</td></tr>
+   <tr><td>Рабочий объём</td><td>3 990 см³</td></tr><tr><td>Пик мощности</td><td>≈ 650 л.с. при 5 800</td></tr>
+   <tr><td>Пик момента</td><td>850 Н·м, 2 400–5 200</td></tr><tr><td>Отсечка</td><td>7 200 об/мин</td></tr>
+   <tr><td>Коленвал</td><td>Кроссплейн</td></tr><tr><td>Блок / головки</td><td>Алюминий</td></tr>
+  </table>
+  <p style="font-size:12px">Концептуальные значения для иллюстративной модели, не данные серийного двигателя.</p>
+ </div>
+</section>
+</main>
+<div class="foot">V8 Twin-Turbo concept · Three.js</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,PI=Math.PI,V3=THREE.Vector3;
+let R,lost=false;
+try{R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){}
+if(!R){$('#fb').hidden=false;return}
+$('#cv').addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;$('#fb').hidden=false});
+$('#cv').addEventListener('webglcontextrestored',()=>{lost=false;$('#fb').hidden=true});
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.outputEncoding=THREE.sRGBEncoding;
+const weak=(navigator.hardwareConcurrency||4)<=2||(navigator.deviceMemory||4)<=2;
+let dpr=Math.min(devicePixelRatio||1,weak?1:(innerWidth<860?1.5:1.75));
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,120);
+/* environment for metal reflections */
+const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(30,24,12),new THREE.MeshBasicMaterial({color:0x0c111b,side:1})));
+[[0,10,6,14,3,1],[-10,3,2,3,9,1],[10,2,-4,3,7,2],[0,-8,0,12,2,.5],[5,4,12,8,2,1.5]].forEach(([x,y,z,w,h,k],i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:i==2?0x7aa5ff:0xffffff,side:2}));m.material.color.multiplyScalar(3*k);m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)});
+sc.environment=new THREE.PMREMGenerator(R).fromScene(es,.04).texture;
+const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(5,9,7);sc.add(key);
+const rim=new THREE.DirectionalLight(0x4a7bff,.9);rim.position.set(-8,3,-6);sc.add(rim);
+const pl=[1,-1].map(s=>{const l=new THREE.PointLight(0xff6a10,0,10);l.position.set(s*3.3,1.2,2.4);sc.add(l);return l});
+/* materials */
+const M=(c,m,r,x)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},x||{}));
+const mCase=M(0x7d8792,1,.42),mBank=M(0x6f7a86,1,.45),mHead=M(0x59626d,1,.4),mCover=M(0x1a1d23,.85,.36),mPan=M(0x4b535d,1,.5);
+const mSt=M(0xcfd4da,1,.2),mDk=M(0x1c2027,.9,.34),mRub=M(0x0b0c0f,.1,.7),mBl=M(0x1f5bff,.8,.25),mCu=M(0xb87333,1,.28);
+const mHot=M(0x2b1208,.8,.4,{emissive:0xff5a0a,emissiveIntensity:1});
+const ringM=new THREE.MeshBasicMaterial({color:0x3aa0ff,transparent:true,opacity:.95});
+const cyl=(r,h,m,rt)=>{const g=new THREE.CylinderGeometry(rt==null?r:rt,r,h,28);g.rotateX(PI/2);return new THREE.Mesh(g,m)};
+const cylX=(r,h,m)=>{const g=new THREE.CylinderGeometry(r,r,h,24);g.rotateZ(PI/2);return new THREE.Mesh(g,m)};
+const cylY=(r,h,m)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),m);
+const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+const at=(o,x,y,z)=>(o.position.set(x,y,z),o);
+const V=(x,y,z)=>new V3(x,y,z);
+/* parts registry */
+const root=new THREE.Group();sc.add(root);const P={};
+const mk=(id,name,desc,shell)=>P[id]={id,name,desc,objs:[],vis:true,shell:!!shell,hl:null};
+mk('block','Блок цилиндров','Несущая основа двигателя: в нём ходят поршни и вращается коленвал. Алюминиевый блок с 90° развалом легче чугунного и лучше отводит тепло.',1);
+mk('heads','Головки блока','Закрывают цилиндры сверху и образуют камеры сгорания. В них находятся каналы впуска и выпуска, сёдла клапанов и свечи.',1);
+mk('valve','Клапаны и распредвалы','Распредвалы кулачками открывают клапаны точно по фазам цикла. Впускные пускают смесь, выпускные выводят газы.');
+mk('covers','Крышки ГРМ и катушки','Закрывают механизм газораспределения от грязи и удерживают масло. На крышках стоят катушки зажигания, по одной на цилиндр.',1);
+mk('piston','Поршни и шатуны','Поршень воспринимает давление газов, шатун передаёт его на коленвал и превращает возвратно-поступательное движение во вращение.');
+mk('crank','Коленвал и маховик','Собирает усилие от всех шатунов в крутящий момент. Кроссплейн-схема со сдвигом шатунных шеек на 90° даёт ровную тягу и характерный звук V8.');
+mk('intake','Впускной коллектор','Распределяет наддувочный воздух по цилиндрам. Одинаковые по длине патрубки выравнивают наполнение каждого цилиндра.');
+mk('exh','Выпускные коллекторы','Собирают горячие газы от цилиндров и подают их на турбины. При нагрузке металл раскаляется докрасна.');
+mk('turbo','Турбокомпрессоры','Горячие газы раскручивают турбину, а соосный компрессор нагнетает воздух во впуск. Больше воздуха сжигается за цикл, поэтому растёт мощность.');
+mk('belt','Ремень и шкивы','Передают вращение коленвала на генератор, насос охлаждения и другие агрегаты. Шкивы вращаются с разной скоростью.');
+mk('pan','Масляный поддон','Хранит масло для смазки и охлаждения трущихся пар. Масляный насос забирает его отсюда и подаёт под давлением.',1);
+const add=(p,o,d,par)=>{(par||root).add(o);o.traverse(m=>{if(m.isMesh)m.userData.p=p.id});const e={o,b:o.position.clone(),d:d||V(0,0,0)};p.objs.push(e);return e};
+const Z=[-1.65,-.55,.55,1.65],TH=[0,PI/2,PI*1.5,PI],CR=.38,CL=1.3,bank={};
+/* crankcase, oil pan */
+add(P.block,at(box(2,1.5,5.1,mCase),0,-.15,0));
+for(let i=0;i<5;i++)add(P.block,at(box(2.15,.45,.2,mCase),0,-.85,(i-2)*1.1));
+add(P.pan,at(box(1.7,.8,4.8,mPan),0,-1.35,0),V(0,-2.4,0));add(P.pan,at(cylY(.12,.2,mSt),.5,-1.82,1.2),V(0,-2.4,0));
+/* banks */
+const valves=[],cams=[],pis=[];
+[1,-1].forEach(s=>{
+ const g=new THREE.Group();g.rotation.z=-s*PI/4;root.add(g);bank[s]=g;
+ add(P.block,at(box(1.6,1.4,5,mBank),0,1.4,0),V(0,.9,0),g);
+ add(P.heads,at(box(1.7,.9,5.05,mHead),0,2.55,0),V(0,1.7,0),g);
+ add(P.covers,at(box(1.35,.5,4.8,mCover),0,3.25,0),V(0,2.6,0),g);
+ Z.forEach((z,k)=>{
+  add(P.covers,at(box(.24,.42,.26,mBl),0,3.68,z),V(0,2.6,0),g);
+  [-.5,.5].forEach(x=>[-2.2,2.2].forEach(zz=>{if(k==0||k==3)add(P.covers,at(cylY(.06,.1,mSt),x*1.1,3.55,zz*(k==0?1:-1)*0+(k==0?-2.3:2.3)+(zz>0?-.0:.0)),V(0,2.6,0),g)}));
+  /* valves */
+  [-.3,.3].forEach((x,j)=>{const vg=new THREE.Group();vg.add(at(cylY(.03,.7,mSt),0,.35,0));vg.add(at(cylY(.15,.04,mSt),0,0,0));vg.add(at(cylY(.1,.1,mDk),0,.72,0));
+   const e=add(P.valve,at(vg,x,2.5,z),V(0,2.2,0),g);valves.push({e,s,k,int:j==0})});
+  /* exhaust stub + intake runner */
+  add(P.exh,at(cylX(.15,.5,mHot),s*.97,2.45,z),V(s*1.4,.5,0),g);
+  const rc=new THREE.QuadraticBezierCurve3(V(s*.6,3.0,z),V(s*.95,2.9,z),V(s*1.25,2.33,z));
+  const rm=new THREE.Mesh(new THREE.TubeGeometry(rc,10,.13,10),mDk);rm.position.set(0,0,0);add(P.intake,rm,V(0,2,0));
+ });
+ [-.3,.3].forEach(x=>{const cg=new THREE.Group();cg.add(cyl(.09,4.6,mSt));for(let k=0;k<4;k++){cg.add(at(box(.2,.3,.1,mSt),0,0,Z[k]-.2));cg.add(at(box(.2,.3,.1,mSt),0,0,Z[k]+.2))}
+  const e=add(P.valve,at(cg,x,2.82,0),V(0,2.2,0),g);cams.push({e,o:cg,s:x})});
+ add(P.exh,at(cyl(.2,5.4,mHot),s*1.05,2.45,.3),V(s*1.4,.5,0),g);
+ /* turbo */
+ const t=new THREE.Group();t.add(at(cyl(.62,.8,mHot),0,0,3.4));t.add(at(cyl(.1,.5,mSt),0,0,3.8));t.add(at(cyl(.56,.55,mDk),0,0,4.2));t.add(at(cyl(.3,.45,mRub),0,0,4.65));t.add(at(new THREE.Mesh(new THREE.TorusGeometry(.56,.05,8,32),mSt),0,0,3.93));
+ const wp=new V3(s*2.47,.99,0),dd=V(s*1.2,.3,1.6),te=add(P.turbo,at(t,wp.x,wp.y,0),dd);
+ const pc=new THREE.CatmullRomCurve3([V(s*2.47,1.5,4.2),V(s*2.7,2.7,4.4),V(s*1.3,3.5,3.5),V(s*.35,3.25,2.3)]);
+ add(P.turbo,new THREE.Mesh(new THREE.TubeGeometry(pc,28,.2,12),mDk),dd);
+});
+/* plenum */
+add(P.intake,at(box(1.4,.7,4.2,mDk),0,3.15,0),V(0,2,0));add(P.intake,at(cyl(.3,4,mSt),0,3.55,0),V(0,2,0));add(P.intake,at(cyl(.4,.8,mDk),0,3.15,-2.3),V(0,2,0));
+/* crank */
+const cg=new THREE.Group(),spin=new THREE.Group();spin.add(cyl(.22,6.2,mSt));spin.add(at(cyl(.9,.25,mDk),0,0,2.85));
+for(let i=0;i<10;i++){const a=i*PI/5;spin.add(at(box(.14,.14,.26,mSt),Math.sin(a)*.9,Math.cos(a)*.9,2.85))}
+cg.add(spin);const thr=Z.map(z=>{const t=new THREE.Group();t.add(at(cyl(.2,.6,mSt),0,CR,0));[-.34,.34].forEach(d=>{t.add(at(box(.55,.5,.14,mSt),0,.12,d));t.add(at(box(.85,.6,.14,mDk),0,-.3,d))});cg.add(at(t,0,0,z));return t});
+add(P.crank,cg,V(0,-1.2,0));
+/* pistons and rods */
+[1,-1].forEach(s=>Z.forEach((z,k)=>{
+ const bd=V(Math.sin(s*PI/4),Math.cos(s*PI/4),0),po=new THREE.Group();po.add(cylY(.44,.5,mSt));po.add(at(cylY(.45,.06,mDk),0,.1,0));po.add(at(cylX(.07,.6,mDk),0,-.05,0));
+ const ro=new THREE.Group();ro.add(cylY(.07,CL,mSt)).scale.y=1;ro.add(at(new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),mSt),0,-CL/2,0));
+ const pe=add(P.piston,po,bd.clone().multiplyScalar(1.7)),re=add(P.piston,ro,bd.clone().multiplyScalar(.6));
+ pis.push({s,k,bd,pe,re,po,ro,off:s*.17})}));
+/* belt and pulleys */
+const bg=new THREE.Group(),PLS=[[0,0,.62,1],[1.9,.9,.34,1.8],[0,2.05,.4,1.5],[-1.9,.9,.34,1.8]],pu=[];
+PLS.forEach(([x,y,r])=>{const g=new THREE.Group();g.add(cyl(r,.42,mDk));g.add(cyl(r*.6,.5,mSt));for(let i=0;i<6;i++){const a=i*PI/3;g.add(at(box(.07,.07,.5,mSt),Math.sin(a)*r*.8,Math.cos(a)*r*.8,0))}bg.add(at(g,x,y,-3.05));pu.push(g)});
+const cen=V(0,.9,0);const bp=PLS.map(([x,y,r])=>{const v=V(x,y,0).sub(cen).normalize().multiplyScalar(r+.03);return V(x+v.x,y+v.y,0)});
+bp.forEach((a,i)=>{const b=bp[(i+1)%bp.length],len=a.distanceTo(b),m=box(.3,.05,len,mRub);m.position.set((a.x+b.x)/2,(a.y+b.y)/2,-3.05);m.rotation.y=Math.atan2(b.x-a.x,b.y-a.y)*0;m.lookAt(b.x,b.y,-3.05);bg.add(m)});
+add(P.belt,bg,V(0,0,-2));
+/* cycle ring on cylinder 1 */
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.52,.035,10,40),ringM);ring.rotation.x=PI/2;ring.position.set(0,2.13,Z[0]);bank[-1].add(ring);ring.visible=false;
+/* anchors */
+Object.values(P).forEach(p=>{const a=new THREE.Object3D();p.objs[0].o.add(a);p.anc=a});
+/* state */
+let run=!RM,cyc=0,rpmSet=2200,rpm=RM?0:2200,heat=.8,ex=0,exU=0,exT=0,mode='hero',xr=false,auto=!RM,howPlay=true,howSpd=.25,sel=null,lastInt=-9,dragged=false;
+const Y={yaw:-.7,pitch:.5,dist:1.5,zoom:1,ty:.75,tp:.3,tz:1,ox:0,oy:0,sw:800,sh:600},VW={iso:[.75,.3],front:[PI,.08],side:[PI/2,.05],top:[.4,1.38]};
+const tgt=V(0,1.2,.3);let W=1,H=1;
+function size(){W=innerWidth;H=innerHeight;R.setPixelRatio(dpr);R.setSize(W,H,false);cam.aspect=W/H}
+addEventListener('resize',()=>{size();drawChart()});size();
+/* engine update */
+function upd(){
+ const sp=Math.sin,cs=Math.cos;
+ thr.forEach((t,k)=>t.rotation.z=-(cyc+TH[k]));spin.rotation.z=-cyc;
+ pu.forEach((g,i)=>g.rotation.z=-cyc*PLS[0][2]/PLS[i][2]*(i?1:1));
+ pis.forEach(q=>{const a=cyc+TH[q.k],Px=CR*sp(a),Py=CR*cs(a),b=q.s*PI/4,dx=sp(b),dy=cs(b),nx=cs(b),ny=-sp(b),pd=Px*dx+Py*dy,pn=Px*nx+Py*ny,s=pd+Math.sqrt(CL*CL-pn*pn),z=Z[q.k]+q.off;
+  q.pe.b.set(dx*s,dy*s,z);q.po.rotation.z=-b;q.re.b.set((Px+dx*s)/2,(Py+dy*s)/2,z);
+  const dir=V(dx*s-Px,dy*s-Py,0).normalize();q.ro.quaternion.setFromUnitVectors(V(0,1,0),dir)});
+ valves.forEach(v=>{const c=(((cyc+TH[v.k]+(v.s<0?2*PI:0))%(4*PI))+4*PI)%(4*PI);let l=0;if(v.int&&c<PI)l=sp(c);if(!v.int&&c>3*PI)l=sp(c-3*PI);v.e.b.y=2.5-l*.12});
+ cams.forEach(c=>c.o.rotation.z=(c.s<0?1:-1)*cyc/2);
+ Object.values(P).forEach(p=>p.objs.forEach(e=>e.o.position.copy(e.b).addScaledVector(e.d,ex)));
+}
+/* shell / highlight */
+function shellMat(m,on){m.transparent=on;m.opacity=on?.16:1;m.depthWrite=!on;m.needsUpdate=true}
+function applyShell(){const on=xr||mode=='how';Object.values(P).forEach(p=>{if(!p.shell)return;p.objs.forEach(e=>e.o.traverse(m=>{if(m.isMesh){shellMat(m.material,on)}}))});shell=on}
+let shell=false;
+function setSel(id){
+ if(sel){P[sel].hl&&P[sel].hl.forEach(h=>h.m.material=h.m0)}
+ sel=id==sel?null:id;
+ $$('.chip').forEach(c=>c.classList.toggle('sel',c.dataset.id==sel));$$('.dot').forEach(c=>c.classList.toggle('sel',c.dataset.id==sel));
+ if(sel){const p=P[sel];if(!p.hl){p.hl=[];p.objs.forEach(e=>e.o.traverse(m=>{if(m.isMesh){const c=m.material.clone();c.emissive=new THREE.Color(0x1f6bff);c.emissiveIntensity=.8;p.hl.push({m,m0:m.material,mh:c})}}))}
+  p.hl.forEach(h=>{h.m.material=h.mh;if(p.shell){h.mh.transparent=shell;h.mh.opacity=shell?.5:1;h.mh.depthWrite=!shell}});
+  $('#pn').textContent=p.name;$('#pd').textContent=p.desc}
+ else{$('#pn').textContent='Выберите деталь';$('#pd').textContent='Здесь появится назначение и описание выбранного узла.'}
+}
+function setVis(id,v){const p=P[id];p.vis=v;p.objs.forEach(e=>e.o.visible=v)}
+/* UI build */
+const dots=$('#dots'),chips=$('#chips');
+Object.values(P).forEach((p,i)=>{
+ const d=document.createElement('button');d.className='dot';d.dataset.id=p.id;d.innerHTML='<i>'+(i+1)+'</i><span>'+p.name+'</span>';d.setAttribute('aria-label',p.name);d.onclick=()=>setSel(p.id);dots.appendChild(d);p.dot=d;
+ const c=document.createElement('button');c.className='chip';c.dataset.id=p.id;c.textContent=p.name;c.setAttribute('aria-pressed','true');
+ c.onclick=()=>{if(c.dataset.t){}setSel(p.id)};c.ondblclick=()=>{};
+ const tg=document.createElement('button');tg.className='chip';tg.textContent='👁';tg.setAttribute('aria-label','Показать или скрыть: '+p.name);tg.setAttribute('aria-pressed','true');tg.style.padding='0 12px';
+ tg.onclick=()=>{const v=tg.getAttribute('aria-pressed')!='true';tg.setAttribute('aria-pressed',v);setVis(p.id,v);p.dot.style.display=v?'':'none'};
+ const w=document.createElement('span');w.className='row';w.style.gap='2px';w.append(c,tg);chips.appendChild(w)});
+const setRun=v=>{run=v;$('#bRun').textContent=v?'Остановить':'Запустить';$('#bRun').setAttribute('aria-pressed',v)};
+$('#bRun').onclick=()=>setRun(!run);$('#bRun2').onclick=()=>setRun(!run);setRun(run);
+$$('[data-v]').forEach(b=>b.onclick=()=>{[Y.tp,Y.ty]=[VW[b.dataset.v][1],VW[b.dataset.v][0]];auto=false;$('#bA').setAttribute('aria-pressed',false)});
+$('#zi').onclick=()=>Y.tz=Math.min(2.2,Y.tz*1.25);$('#zo').onclick=()=>Y.tz=Math.max(.6,Y.tz/1.25);
+$('#bX').onclick=e=>{xr=!xr;e.currentTarget.setAttribute('aria-pressed',xr);applyShell()};
+$('#bA').onclick=e=>{auto=!auto;e.currentTarget.setAttribute('aria-pressed',auto)};
+$('#rpm').oninput=e=>{rpmSet=+e.target.value;setRun(true)};
+const ST=[['Впуск','Поршень идёт вниз, впускной клапан открыт. Цилиндр заполняется наддувочным воздухом.',0x3aa0ff],['Сжатие','Оба клапана закрыты, поршень идёт вверх и сжимает смесь. Давление и температура растут.',0xffd23a],['Рабочий ход','Свеча поджигает смесь, газы толкают поршень вниз. Это единственный такт, который даёт работу.',0xff5a1a],['Выпуск','Поршень идёт вверх, выпускной клапан открыт. Отработавшие газы уходят на турбину.',0xaab4c0]];
+const segs=$$('#segs button');let lastPh=-1;
+segs.forEach((b,i)=>b.onclick=()=>{cyc=i*PI+.02;howPlay=true;$('#hp2').textContent='Пауза';$('#hp2').setAttribute('aria-pressed',true)});
+$('#hp2').onclick=e=>{howPlay=!howPlay;e.currentTarget.textContent=howPlay?'Пауза':'Продолжить';e.currentTarget.setAttribute('aria-pressed',howPlay)};
+$('#hs').oninput=e=>howSpd=e.target.value/100;
+$('#ex').oninput=e=>{exU=e.target.value/100};
+$('#bEx').onclick=()=>{exU=1;$('#ex').value=100};$('#bAs').onclick=()=>{exU=0;$('#ex').value=0};
+/* pointer controls */
+const ptr=new Map();let pd0=0,sx=0,sy=0;
+addEventListener('pointerdown',e=>{const s=e.target.closest('.stage');if(!s||e.target.closest('button'))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});sx=e.clientX;sy=e.clientY;dragged=false;lastInt=performance.now();if(ptr.size==2){const[a,b]=[...ptr.values()];pd0=Math.hypot(a.x-b.x,a.y-b.y)}});
+addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)dragged=true;lastInt=performance.now();
+ if(ptr.size==2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);Y.tz=Math.max(.6,Math.min(2.2,Y.tz*d/pd0));pd0=d}
+ else{Y.ty-=dx*.006;if(e.pointerType=='mouse')Y.tp=Math.max(-.2,Math.min(1.45,Y.tp+dy*.005))}
+ if(dragged)$('#hint').style.opacity=0});
+const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
+ if(!dragged&&e.type=='pointerup'&&ptr.size==0){pick(e.clientX,e.clientY)}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+addEventListener('wheel',e=>{if((e.ctrlKey||e.metaKey)&&e.target.closest&&e.target.closest('.stage')){e.preventDefault();Y.tz=Math.max(.6,Math.min(2.2,Y.tz*(e.deltaY<0?1.08:.93)))}},{passive:false});
+const rc=new THREE.Raycaster(),mv=new THREE.Vector2();
+function pick(x,y){mv.set(x/W*2-1,-(y/H)*2+1);rc.setFromCamera(mv,cam);const list=[];root.traverse(m=>{if(m.isMesh&&m.visible&&m.parent&&P[m.userData.p]&&P[m.userData.p].vis&&!(shell&&P[m.userData.p].shell))list.push(m)});
+ const h=rc.intersectObjects(list,false)[0];if(h)setSel(h.object.userData.p);}
+/* chart */
+const ch=$('#ch');
+const tq=r=>r<2400?850*(.55+.45*r/2400):r<5200?850:850*(1-.42*Math.pow((r-5200)/2000,1.6));const hp=r=>tq(r)*r/7127;
+function drawChart(){const c=ch.getContext('2d'),w=ch.clientWidth,h=ch.clientHeight,d=devicePixelRatio||1;if(!w)return;ch.width=w*d;ch.height=h*d;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+ const X=r=>30+(r-800)/6400*(w-40),Yv=v=>h-22-v/900*(h-36);c.strokeStyle='rgba(255,255,255,.1)';c.fillStyle='#9aa6b8';c.font='11px Saira';
+ for(let v=0;v<=800;v+=200){c.beginPath();c.moveTo(30,Yv(v));c.lineTo(w-8,Yv(v));c.stroke();c.fillText(v,2,Yv(v)+4)}
+ for(let r=1000;r<=7000;r+=2000)c.fillText(r,X(r)-12,h-6);
+ [[tq,'#2468ff'],[hp,'#ff7a1a']].forEach(([f,col])=>{c.beginPath();c.lineWidth=2.5;c.strokeStyle=col;for(let r=800;r<=7200;r+=100){r==800?c.moveTo(X(r),Yv(f(r))):c.lineTo(X(r),Yv(f(r)))}c.stroke()});
+ const cr=Math.max(800,Math.min(7200,rpm||rpmSet));c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(X(cr),8);c.lineTo(X(cr),h-20);c.stroke();c.setLineDash([]);
+ c.fillStyle='#2468ff';c.fillText('Н·м',w-70,14);c.fillStyle='#ff7a1a';c.fillText('л.с.',w-34,14)}
+function readout(r){const t=tq(r),p=hp(r);$('#hp').textContent=Math.round(p)+' л.с.';$('#nm').textContent=Math.round(t)+' Н·м';$('#hpb').style.width=p/660*100+'%';$('#nmb').style.width=t/850*100+'%';$('#rpmv').textContent=Math.round(r/100)*100}
+/* observers */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.15});$$('.rv').forEach(n=>io.observe(n));
+setTimeout(()=>$('#hint').style.opacity=0,9000);
+/* loop */
+let last=performance.now(),ft=16,fc=0,lastDraw=0,lastMode='';
+function loop(t){requestAnimationFrame(loop);if(document.hidden||lost){last=t;return}
+ const dt=Math.min(.05,(t-last)/1000);last=t;ft+=(dt*1000-ft)*.05;if(++fc%120==0&&ft>26&&dpr>1){dpr=Math.max(1,dpr-.25);size()}
+ const k=1-Math.exp(-dt*6);
+ /* pick stage in view */
+ let best=null,bo=-1;$$('.stage').forEach(s=>{const r=s.getBoundingClientRect(),o=Math.max(0,Math.min(r.bottom,H)-Math.max(r.top,0))*Math.min(1,r.width/200);if(o>bo){bo=o;best={s,r}}});
+ if(best){mode=best.s.dataset.m;const r=best.r,vt=Math.max(r.top,0),vb=Math.min(r.bottom,H),cx=r.left+r.width/2,cy=(vt+vb)/2;
+  Y.ox+=(cx-W/2-Y.ox)*k;Y.oy+=(cy-H/2-Y.oy)*k;Y.sw+=(r.width-Y.sw)*k;Y.sh+=(Math.max(120,vb-vt)-Y.sh)*k}
+ if(mode!=lastMode){lastMode=mode;applyShell();ring.visible=mode=='how';$$('[data-m]').forEach(a=>{if(a.tagName=='A'){a.toggleAttribute('aria-current',a.dataset.m==mode)}});
+  dots.classList.toggle('on',mode=='explore'||mode=='explode');dots.classList.toggle('lab',mode=='explode')}
+ /* engine speed */
+ const howM=mode=='how';let rev;
+ if(howM){rev=howPlay?.06+howSpd*.6:0;rpm+=((howPlay?3000:0)-rpm)*k}
+ else{const tr=run?rpmSet:0;rpm+=(tr-rpm)*Math.min(1,dt*(run?2.2:1.2));rev=rpm/60*.06}
+ cyc+=rev*2*PI*dt;
+ heat+=((run?.45+.55*rpm/7200:(howM?.5:.04))-heat)*Math.min(1,dt*(run?1.5:.5));
+ mHot.emissiveIntensity=.25+heat*1.6;pl.forEach(l=>l.intensity=heat*2.4);
+ exT=mode=='explode'?exU:0;ex+=(exT-ex)*Math.min(1,dt*3);$('#exv').textContent=Math.round(exU*100)+'%';
+ upd();
+ if(howM){const c=((cyc%(4*PI))+4*PI)%(4*PI),ph=Math.floor(c/PI)%4;if(ph!=lastPh){lastPh=ph;segs.forEach((b,i)=>b.setAttribute('aria-pressed',i==ph));$('#hn').textContent=ST[ph][0];$('#hd').textContent=ST[ph][1];ringM.color.setHex(ST[ph][2])}}
+ if(sel&&P[sel].hl){const v=.55+.4*Math.sin(t/220);P[sel].hl.forEach(h=>h.mh.emissiveIntensity=v)}
+ /* camera */
+ if(auto&&!RM&&!ptr.size&&t-lastInt>2200&&(mode=='hero'||mode=='overview'||mode=='specs'))Y.ty+=dt*.18;
+ Y.yaw+=(Y.ty-Y.yaw)*k;Y.pitch+=(Y.tp-Y.pitch)*k;Y.zoom+=(Y.tz-Y.zoom)*k;
+ const f=1+ex*.5,D=Math.max(8.8*f*H/(2*.268*Math.max(200,Y.sw)),6.6*f*H/(2*.268*Math.max(160,Y.sh)))/Y.zoom;
+ Y.dist+=(D-Y.dist)*Math.min(1,dt*(performance.now()<2500?1.6:6));
+ tgt.set(0,1.2+ex*.2,.3);const cp=Math.cos(Y.pitch);
+ cam.position.set(tgt.x+Y.dist*Math.sin(Y.yaw)*cp,tgt.y+Y.dist*Math.sin(Y.pitch),tgt.z+Y.dist*Math.cos(Y.yaw)*cp);cam.lookAt(tgt);
+ cam.setViewOffset(W,H,-Y.ox,-Y.oy,W,H);cam.updateProjectionMatrix();
+ R.render(sc,cam);
+ /* markers */
+ if(dots.classList.contains('on')){Object.values(P).forEach(p=>{if(!p.vis)return;const v=p.anc.getWorldPosition(new V3()).project(cam);p.dot.style.transform='translate('+((v.x*.5+.5)*W).toFixed(1)+'px,'+((-v.y*.5+.5)*H).toFixed(1)+'px)'})}
+ if(t-lastDraw>120&&(mode=='overview'||mode=='specs')){lastDraw=t;readout(Math.max(800,rpm||rpmSet));if(mode=='specs')drawChart()}
+}
+readout(2200);drawChart();applyShell();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

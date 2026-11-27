@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 #hero .stage{grid-area:x;width:min(66%,1000px);margin-left:auto;min-height:82vh}
 #hero .pan{grid-area:x;background:none;border:0;box-shadow:none;backdrop-filter:none;padding:0;align-self:center;max-width:560px;z-index:2;pointer-events:none}
 #hero .pan::after{display:none}#hero .pan>*{pointer-events:auto}
-h1{margin:0;font-size:clamp(44px,7.4vw,104px);line-height:.98;font-weight:600;letter-spacing:-.02em;text-transform:uppercase}
+h1{margin:0;width:100%;font-size:clamp(44px,15vw,280px);line-height:.9;font-weight:600;letter-spacing:-.045em;text-transform:uppercase}
 h1 span{display:block;animation:up .75s cubic-bezier(.2,.7,.1,1) both}h1 span:nth-child(2){animation-delay:.08s}h1 span:nth-child(3){animation-delay:.16s;color:#ffb27a}
 @keyframes up{from{opacity:0;transform:translateY(12px)}}
 .sub{font-size:clamp(16px,1.6vw,20px);color:var(--mut);max-width:44ch;line-height:1.5;margin:18px 0 24px}
@@ -95,31 +95,29 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:12px 4px;bor
 .stage{min-height:56svh;order:-1}
 .pan{padding:20px;border-radius:24px}
 #hero{min-height:100svh;padding-bottom:100px;align-items:stretch}
-#hero .stage{width:100%;min-height:60svh;align-self:start}#hero .pan{align-self:end;max-width:none}
+#hero .stage{width:100%;min-height:60svh;align-self:start}#hero .pan{align-self:end;max-width:none;width:100%}
 .cards{grid-template-columns:1fr 1fr}.ctl{position:relative;left:auto;transform:none;margin:0 auto;bottom:auto;top:calc(56svh - 50px)}
 #hero .ctl{display:none}
 }
 @media(max-width:380px){.cards{grid-template-columns:1fr}.pan{padding:16px}.btn{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.v8-tt-section{display:block;padding:clamp(20px,4vw,56px)}.v8-tt-frame{display:block;width:100%;height:min(78vh,760px);min-height:540px;border:1px solid rgba(255,255,255,.12);border-radius:0;background:#070b12;mask-image:none;-webkit-mask-image:none}@media(max-width:700px){.v8-tt-frame{height:680px;min-height:680px}}
+#explore,#how,#explode,#specs{display:none!important}
 </style></head><body>
 <img class="engine-fallback" src="assets/engine-reference.png" alt=""><canvas id="cv" aria-label="Интерактивная 3D-модель двигателя V8"></canvas>
 <div id="dots"></div>
 <div id="fb" hidden><div><h2 style="color:#fff">3D недоступно</h2><p>WebGL не запустился на этом устройстве или контекст был потерян. Обновите страницу или откройте сайт в другом браузере.</p></div></div>
 
 <header class="nav glass"><b>PRECISION · AUTO</b>
-<a href="#services" data-m="hero">Услуги</a><a href="#about" data-m="overview">Подход</a><a href="#reviews" data-m="explore">Отзывы</a><a href="#gallery" data-m="how">Мастерская</a><a href="#contacts" data-m="specs">Контакты</a>
-<button class="btn sm pri" id="bRun" aria-pressed="true">Остановить</button></header>
-<nav class="tab glass" aria-label="Разделы"><a href="#services" data-m="hero">Услуги</a><a href="#about" data-m="overview">Подход</a><a href="#booking" data-m="explore">Запись</a><a href="#contacts" data-m="specs">Связь</a></nav>
+<a href="#services" data-m="hero">Услуги</a><a href="#v8-tt">V8-TT</a><a href="#reviews" data-m="explore">Отзывы</a><a href="#gallery" data-m="how">Мастерская</a><a href="#contacts" data-m="specs">Контакты</a>
+</header>
+<nav class="tab glass" aria-label="Разделы"><a href="#services" data-m="hero">Услуги</a><a href="#v8-tt">V8-TT</a><a href="#booking" data-m="explore">Запись</a><a href="#contacts" data-m="specs">Связь</a></nav>
 
 <main>
 <section id="hero" class="sec">
  <div class="stage" data-m="hero">
-  <div class="hint glass" id="hint"><svg class="drag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10m-4-4 4 4-4 4M7 8l-4 4 4 4"/></svg>Потяните, чтобы повернуть</div>
-  <div class="ctl glass" id="ctl">
-   <button class="btn" data-v="iso">Обзор</button><button class="btn" data-v="front">Спереди</button><button class="btn" data-v="side">Сбоку</button><button class="btn" data-v="top">Сверху</button>
-   <button class="btn" id="zo" aria-label="Отдалить">−</button><button class="btn" id="zi" aria-label="Приблизить">+</button>
-   <button class="btn" id="bX" aria-pressed="false">Просвет</button><button class="btn" id="bA" aria-pressed="true">Автообзор</button>
-  </div>
+
+
  </div>
  <div class="pan">
   <h1><span>Precision</span><span>automotive</span><span>service</span></h1>
@@ -128,22 +126,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:12px 4px;bor
  </div>
 </section>
 
-<section id="overview" class="sec">
- <div class="stage" data-m="overview"></div>
- <div class="pan glass">
-  <h2>Инженерия в деталях</h2>
-  <p>Интерактивная модель показывает устройство двигателя и принципы его работы. В сервисе начинаем с диагностики и согласования объёма работ.</p>
-  <div class="cards">
-   <div class="card"><small>Конфигурация</small><b>V8, 90°</b></div><div class="card"><small>Объём</small><b>4,0 л</b></div>
-   <div class="card"><small>Мощность</small><b id="hp">—</b><div class="bar"><i id="hpb"></i></div></div>
-   <div class="card"><small>Момент</small><b id="nm">—</b><div class="bar"><i id="nmb"></i></div></div>
-  </div>
-  <label for="rpm" style="color:var(--mut);font-size:14px">Обороты: <b id="rpmv" style="color:#fff">2200</b> об/мин</label>
-  <input type="range" id="rpm" min="800" max="7200" step="100" value="2200">
-  <p style="font-size:12px">Показатели рассчитаны для концептуальной модели и не относятся к автомобилю клиента.</p>
- </div>
-</section>
 
+<section id="v8-tt" class="sec v8-tt-section"><div class="pan glass"><h2>V8 Twin-Turbo</h2><p>Интерактивная модель двигателя в разрезе</p></div><iframe class="v8-tt-frame" src="v8-tt.html#hero" title="Интерактивная 3D-модель двигателя V8 Twin-Turbo" loading="lazy"></iframe></section>
 <section id="explore" class="sec">
  <div class="stage" data-m="explore"></div>
  <div class="pan glass">
@@ -363,13 +347,13 @@ Object.values(P).forEach((p,i)=>{
  const tg=document.createElement('button');tg.className='chip';tg.textContent='👁';tg.setAttribute('aria-label','Показать или скрыть: '+p.name);tg.setAttribute('aria-pressed','true');tg.style.padding='0 12px';
  tg.onclick=()=>{const v=tg.getAttribute('aria-pressed')!='true';tg.setAttribute('aria-pressed',v);setVis(p.id,v);p.dot.style.display=v?'':'none'};
  const w=document.createElement('span');w.className='row';w.style.gap='2px';w.append(c,tg);chips.appendChild(w)});
-const setRun=v=>{run=v;$('#bRun').textContent=v?'Остановить':'Запустить';$('#bRun').setAttribute('aria-pressed',v)};
-$('#bRun').onclick=()=>setRun(!run);$('#bRun2').onclick=()=>setRun(!run);setRun(run);
+const setRun=v=>{run=v;const b=$('#bRun');if(b){b.textContent=v?'Остановить':'Запустить';b.setAttribute('aria-pressed',v)}$('#bRun2').onclick=()=>setRun(!run)};
+setRun(run);
 $$('[data-v]').forEach(b=>b.onclick=()=>{[Y.tp,Y.ty]=[VW[b.dataset.v][1],VW[b.dataset.v][0]];auto=false;$('#bA').setAttribute('aria-pressed',false)});
 $('#zi').onclick=()=>Y.tz=Math.min(2.2,Y.tz*1.25);$('#zo').onclick=()=>Y.tz=Math.max(.6,Y.tz/1.25);
 $('#bX').onclick=e=>{xr=!xr;e.currentTarget.setAttribute('aria-pressed',xr);applyShell()};
 $('#bA').onclick=e=>{auto=!auto;e.currentTarget.setAttribute('aria-pressed',auto)};
-$('#rpm').oninput=e=>{rpmSet=+e.target.value;setRun(true)};
+if($('#rpm'))$('#rpm').oninput=e=>{rpmSet=+e.target.value;setRun(true)};
 const ST=[['Впуск','Поршень идёт вниз, впускной клапан открыт. Цилиндр заполняется наддувочным воздухом.',0x3aa0ff],['Сжатие','Оба клапана закрыты, поршень идёт вверх и сжимает смесь. Давление и температура растут.',0xffd23a],['Рабочий ход','Свеча поджигает смесь, газы толкают поршень вниз. Это единственный такт, который даёт работу.',0xff5a1a],['Выпуск','Поршень идёт вверх, выпускной клапан открыт. Отработавшие газы уходят на турбину.',0xaab4c0]];
 const segs=$$('#segs button');let lastPh=-1;
 segs.forEach((b,i)=>b.onclick=()=>{cyc=i*PI+.02;howPlay=true;$('#hp2').textContent='Пауза';$('#hp2').setAttribute('aria-pressed',true)});
@@ -402,7 +386,7 @@ function drawChart(){const c=ch.getContext('2d'),w=ch.clientWidth,h=ch.clientHei
  [[tq,'#2468ff'],[hp,'#ff7a1a']].forEach(([f,col])=>{c.beginPath();c.lineWidth=2.5;c.strokeStyle=col;for(let r=800;r<=7200;r+=100){r==800?c.moveTo(X(r),Yv(f(r))):c.lineTo(X(r),Yv(f(r)))}c.stroke()});
  const cr=Math.max(800,Math.min(7200,rpm||rpmSet));c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(X(cr),8);c.lineTo(X(cr),h-20);c.stroke();c.setLineDash([]);
  c.fillStyle='#2468ff';c.fillText('Н·м',w-70,14);c.fillStyle='#ff7a1a';c.fillText('л.с.',w-34,14)}
-function readout(r){const t=tq(r),p=hp(r);$('#hp').textContent=Math.round(p)+' л.с.';$('#nm').textContent=Math.round(t)+' Н·м';$('#hpb').style.width=p/660*100+'%';$('#nmb').style.width=t/850*100+'%';$('#rpmv').textContent=Math.round(r/100)*100}
+function readout(r){const t=tq(r),p=hp(r);if($('#hp'))$('#hp').textContent=Math.round(p)+' л.с.';if($('#nm'))$('#nm').textContent=Math.round(t)+' Н·м';if($('#hpb'))$('#hpb').style.width=p/660*100+'%';if($('#nmb'))$('#nmb').style.width=t/850*100+'%';if($('#rpmv'))$('#rpmv').textContent=Math.round(r/100)*100}
 setTimeout(()=>$('#hint').style.opacity=0,9000);
 /* loop */
 let last=performance.now(),ft=16,fc=0,lastDraw=0,lastMode='';
@@ -448,3 +432,5 @@ const reviewScrollBehavior=matchMedia('(prefers-reduced-motion:reduce)').matches
 document.querySelector('#bookingForm').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget,s=document.querySelector('#formStatus'),digits=f.elements.phone.value.replace(/\D/g,'');if(!f.reportValidity())return;if(digits.length<7||digits.length>15){f.elements.phone.setCustomValidity('Введите номер длиной от 7 до 15 цифр');f.elements.phone.reportValidity();f.elements.phone.addEventListener('input',()=>f.elements.phone.setCustomValidity(''),{once:true});return}s.textContent='Форма заполнена. Приём заявок пока не подключён — отправка не выполнялась.';});
 </script>
 </body></html>
+
+
